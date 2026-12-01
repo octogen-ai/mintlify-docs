@@ -158,16 +158,17 @@ Search validation and expected execution errors return an MCP tool result with `
 | `domain_not_covered` | Choose a covered store domain. |
 | `catalog_registry_unavailable` | Retry later. |
 
-Color and stock in search results describe the product family. Call `lookup_product` to confirm that a particular variant is available.
+Without a color filter, color and stock in search results describe the product family. With a `color` or `color_family` facet, each result is the matching color version of the product. Call `lookup_product` to confirm that a particular variant is available.
 
 ### Taxonomy discovery tools
 
-Use these tools to find the category and attribute filters that `search_products` accepts. Discovery is optional; an agent that already knows its filters can search directly. Taxonomy definitions describe valid vocabulary, not current inventory.
+Use these tools to find the category, attribute, and color filters that `search_products` accepts. Discovery is optional; an agent that already knows its filters can search directly. Taxonomy definitions describe valid vocabulary, not current inventory.
 
 | Tool | Purpose |
 | --- | --- |
 | `taxonomy_tree(node_id?, max_depth?, offset?, limit?)` | Lists taxonomy sections, or a subtree of one section. Each node includes its category filters and attribute handles. |
 | `taxonomy_attribute(handle, offset?, limit?)` | Returns an attribute's facet name and canonical values. Submit each value's `search_value` as a facet value. |
+| `taxonomy_colors()` | Returns every `color_family` value and every `color` shade, with each shade's family. Submit them unchanged as `color_family` or `color` facet values. |
 
 A typical sequence: call `taxonomy_tree` without a node to pick a section, traverse that section, call `taxonomy_attribute` for the attributes you need, then pass the resulting filters to `search_products` as `facets`.
 

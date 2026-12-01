@@ -1,6 +1,6 @@
 ---
 title: "POST /products/facet-counts — count products by category and filter value"
-description: "Count the products a search would filter to, per taxonomy category, enrichment attribute value, color family, or top-level category, to build filter menus with live counts."
+description: "Count the products a search would filter to, per taxonomy category, enrichment attribute value, color family, color shade, or top-level category, to build filter menus with live counts."
 sidebarTitle: "Count Product Facets"
 ---
 
@@ -10,7 +10,7 @@ Send the same filters you would send to search: `q`, `facets`, `exclude_facets`,
 
 - **`categories`**: one count per category you name, such as the children from [`GET /taxonomy/categories`](/api-reference/list-taxonomy-categories).
 - **`attributes`** or **`derive_attributes`**: counts per value of enrichment attributes, such as `neckline` or `fabric`.
-- **`facet_names`**: counts per value of `color_family` or `category_path.depth_0`.
+- **`facet_names`**: counts per value of `color_family`, `color`, or `category_path.depth_0`.
 
 Counts span every catalog your key can access unless `catalogs` narrows them, exactly as search does. Unlike the [taxonomy endpoints](/api-reference/list-taxonomy-categories), which return definitions, these counts reflect indexed products in your scope.
 
@@ -92,11 +92,13 @@ Send at least one of `categories`, `attributes`, `derive_attributes`, or `facet_
 </ParamField>
 
 <ParamField body="facet_names" type="string[]" default='["color_family"]'>
-  Up to 2 facets whose values to count: `color_family` and `category_path.depth_0` (top-level categories). Like `attributes`, a count ignores your own facet of that name. Send `[]` to skip them.
+  Up to 3 facets whose values to count: `color_family` (the 12 color families), `color` (the 150 shades), and `category_path.depth_0` (top-level categories). Like `attributes`, a count ignores your own facet of that name, so each value shows what selecting it would return. Send `[]` to skip them.
+
+  Color values come back in lowercase, the form you send. With `color`, every count in the response counts the color versions of products, as a `color` search returns them, and a product in several shades counts once under each. See [Search by color](/guides/search-by-color#show-the-colors-available).
 </ParamField>
 
-<ParamField body="value_limit" type="integer" default="100">
-  Most values returned per attribute and per facet, highest counts first. From 1 to 1,000.
+<ParamField body="value_limit" type="integer" default="150">
+  Most values returned per attribute and per facet, highest counts first. From 1 to 1,000. The default returns every `color` shade.
 </ParamField>
 
 ### Example
