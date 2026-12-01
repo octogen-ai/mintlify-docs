@@ -271,7 +271,7 @@ const counts = await client.countProductFacets({
       {"value": "white", "count": 6226},
       {"value": "blue", "count": 3737},
       {"value": "brown", "count": 1994},
-      {"value": "green", "count": 995}
+      {"value": "black", "count": 1658}
     ]
   }]
 }
@@ -281,7 +281,7 @@ Values come back in lowercase, the same form you send, so you can pass one strai
 
 ### Count the shades in a family
 
-Send `color` in `facet_names` to count shades. To count only the shades of one family, add that family as a facet:
+Send `color` in `facet_names` to count shades. To count the shades of the items in one family, add that family as a facet:
 
 ```bash
 curl -sS https://api.storerouter.ai/v1/products/facet-counts \
@@ -294,22 +294,35 @@ curl -sS https://api.storerouter.ai/v1/products/facet-counts \
   }'
 ```
 
-{/* DRAFT: replace these counts with a real response once facet-counts `color` support is deployed. */}
-
 ```json
 {
   "facets": [{
     "name": "color",
     "values": [
-      {"value": "darkolivegreen", "count": 212},
-      {"value": "darkseagreen", "count": 148},
-      {"value": "seagreen", "count": 96}
+      {"value": "olive", "count": 244},
+      {"value": "darkolivegreen", "count": 167},
+      {"value": "darkseagreen", "count": 165},
+      {"value": "green", "count": 113},
+      {"value": "white", "count": 94}
     ]
   }]
 }
 ```
 
-This gives you a "green, then its shades" picker in one call. A few things to know about shade counts:
+The family facet selects the green items, and then every shade those items have is counted. So a green-and-white shirt also counts under `white`, which is not a green shade. To build a "green, then its shades" picker, keep only the values whose `colorFamily` is `green` in [`GET /v1/taxonomy/colors`](#list-the-accepted-colors):
+
+```typescript
+// colors: the GET /v1/taxonomy/colors response; counts: the facet-counts response above
+const greenShades = new Set(
+  colors.facets
+    .find((facet) => facet.facetName === "color")
+    .values.filter((shade) => shade.colorFamily === "green")
+    .map((shade) => shade.value),
+);
+const picker = counts.facets[0].values.filter((v) => greenShades.has(v.value));
+```
+
+A few things to know about shade counts:
 
 - **Counts are per color version.** With `color` in `facet_names`, every count in the response counts the color versions of products, the same thing a `color` search returns.
 - **Shades can add up to more than the total.** A product with several shades, such as `["red", "white"]`, counts once under each.

@@ -94,7 +94,7 @@ Send at least one of `categories`, `attributes`, `derive_attributes`, or `facet_
 <ParamField body="facet_names" type="string[]" default='["color_family"]'>
   Up to 3 facets whose values to count: `color_family` (the 12 color families), `color` (the 150 shades), and `category_path.depth_0` (top-level categories). Like `attributes`, a count ignores your own facet of that name, so each value shows what selecting it would return. Send `[]` to skip them.
 
-  Color values come back in lowercase, the form you send. With `color`, every count in the response counts the color versions of products, as a `color` search returns them, and a product in several shades counts once under each. See [Search by color](/guides/search-by-color#show-the-colors-available).
+  Color values come back in lowercase, the form you send. With `color`, every count in the response counts the color versions of products, as a `color` search returns them, and a product in several shades counts once under each. A `color_family` facet selects products, not shades: counting `color` under `color_family: green` also counts the other shades those products have, such as `white`. See [Search by color](/guides/search-by-color#show-the-colors-available).
 </ParamField>
 
 <ParamField body="value_limit" type="integer" default="150">
