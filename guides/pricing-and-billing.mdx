@@ -20,9 +20,32 @@ Prices are in USD.
 
 Successful HTTP 2xx requests are charged. Each successful attempt is charged separately, including repeats, retries, and pagination.
 
-A product search is priced by how it runs. A query that needs a model to interpret it costs &#36;8 per 1,000. A query that runs without one costs &#36;3 per 1,000. A query whose interpretation is already cached costs &#36;2 per 1,000. A search whose mode was not recorded is charged at &#36;3 per 1,000. More Like This costs the same as a search with model inference, for every source form (URL, id, image or several sources). The **Usage & billing** page shows each day's searches by mode.
+A product search is priced by whether StoreRouter runs a model to understand `q`. More Like This costs the same as a search with model inference, for every source form (URL, id, image, or several sources). A search whose mode was not recorded is charged as a search without model inference.
 
-[MCP](/mcp/overview#server-side-integrations) tool calls made with an API key are charged the same way: `search_products` as a product search, `lookup_product` as a product lookup, and `lookup_products` as one product lookup per URL in the batch. Other MCP tools are free.
+[MCP](/mcp/overview#server-side-integrations) tool calls made with an API key are charged the same way: `search_products` as a product search (it takes the same `understand` field), `lookup_product` as a product lookup, and `lookup_products` as one product lookup per URL in the batch. Other MCP tools are free.
+
+## Control search cost
+
+You choose how each search runs, and so what it costs. Model inference runs only on the **first page** of a search that has a non-blank `q` and leaves `understand` at its default, `true`. The model rewrites `q` and derives filters such as category, color, brand, and price from it.
+
+| Request | How it runs | Price per 1,000 |
+| --- | --- | --- |
+| `q` with `understand` omitted or `true`, first page | The model understands `q` | &#36;8 |
+| The same `q` text understood recently | The stored understanding is reused | &#36;2 |
+| `q` with `understand: false` | `q` is matched as written, with only the filters you send | &#36;3 |
+| No `q`: filters, price bounds, or `similar_to_brands` only | Filters only | &#36;3 |
+| A later page, sent with `cursor` | Reuses the first page's understanding | &#36;3 |
+
+Ways to lower the cost:
+
+- **Send `understand: false` when your agent already knows what it wants.** If your model has already picked the category, colors, or brand, send them as `facets` and price bounds yourself, with `q` as plain keywords. Mark your guesses `"relaxable": true` and send `relax: true` to keep the staged fallback when nothing matches. See [Control query understanding](/guides/catalog-search#control-query-understanding).
+- **Browse without `q`** when the filters alone describe what you want.
+- **Page with `cursor`** instead of repeating the first request. Later pages reuse the first page's understanding.
+- **Reuse query text.** An understanding is stored for up to 24 hours and keyed on the normalized text of `q`, ignoring case and extra spaces. Repeating the same text usually costs &#36;2, but a stored understanding is not guaranteed.
+
+Leave understanding on for open-ended text from people, such as "linen shirt for a beach wedding under 80". It turns that text into filters, which improves results.
+
+Every successful page returns `effectiveQuery`, which shows the facets and bounds that ran and whether each came from you or from understanding. The **Usage & billing** page shows your searches each day, split by how they ran.
 
 ## Monthly free credit
 
