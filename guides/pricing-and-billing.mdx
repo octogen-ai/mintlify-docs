@@ -15,11 +15,12 @@ Prices are in USD.
 | Product search without model inference | &#36;0.003 (&#36;3 per 1,000 requests) |
 | Product search with cached query understanding | &#36;0.002 (&#36;2 per 1,000 requests) |
 | Product lookup and parse | &#36;0.002 (&#36;2 per 1,000 requests) |
+| More Like This | &#36;0.008 (&#36;8 per 1,000 requests) |
 | Product retrieve (by id, single or batch) | Free |
 
 Successful HTTP 2xx requests are charged. Each successful attempt is charged separately, including repeats, retries, and pagination.
 
-A product search is priced by how it runs. A query that needs a model to interpret it costs &#36;8 per 1,000. A query that runs without one costs &#36;3 per 1,000. A query whose interpretation is already cached costs &#36;2 per 1,000. A search whose mode was not recorded is charged at &#36;3 per 1,000. The **Usage & billing** page shows each day's searches by mode.
+A product search is priced by how it runs. A query that needs a model to interpret it costs &#36;8 per 1,000. A query that runs without one costs &#36;3 per 1,000. A query whose interpretation is already cached costs &#36;2 per 1,000. A search whose mode was not recorded is charged at &#36;3 per 1,000. More Like This costs the same as a search with model inference, for every source form (URL, id, image or several sources). The **Usage & billing** page shows each day's searches by mode.
 
 [MCP](/mcp/overview#server-side-integrations) tool calls made with an API key are charged the same way: `search_products` as a product search, `lookup_product` as a product lookup, and `lookup_products` as one product lookup per URL in the batch. Other MCP tools are free.
 
