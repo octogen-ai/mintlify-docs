@@ -59,6 +59,7 @@
             "group": "Guides",
             "pages": [
               "guides/catalog-search",
+              "guides/search-by-color",
               "guides/brand-discovery",
               "guides/product-lookup",
               "guides/more-like-this",
@@ -94,7 +95,8 @@
             "pages": [
               "api-reference/list-taxonomy-categories",
               "api-reference/list-taxonomy-attributes",
-              "api-reference/list-taxonomy-attribute-values"
+              "api-reference/list-taxonomy-attribute-values",
+              "api-reference/list-taxonomy-colors"
             ]
           },
           {

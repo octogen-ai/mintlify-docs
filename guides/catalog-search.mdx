@@ -77,11 +77,11 @@ Commonly used facet names:
 | `product_type` | Product category type (e.g. `"hoodie"`, `"sneaker"`) |
 | `gender` | `male`, `female`, or `unisex` |
 | `age_groups` | `infant`, `toddler`, `kids`, or `adult` |
-| `color` | Specific color label (e.g. `"black"`, `"vintage white"`) |
+| `color` | Color shade, a CSS color name (e.g. `"black"`, `"darkseagreen"`) |
 | `color_family` | Broad color family (e.g. `"black"`, `"blue"`, `"green"`) |
 | `category_path.depth_0` – `depth_6` | Hierarchical category path at a given depth |
 
-Facet values are canonical lowercase handles and may contain spaces. You can also filter on taxonomy attribute handles by their bare name, such as `fit`. The `attribute_facets.` prefix is not accepted, except for `attribute_facets.color`. See [Facet names](/api-reference/search-products#facet-names) for the full list.
+Facet values are canonical lowercase handles and may contain spaces. For the accepted color values and how to use them, see [Search by color](/guides/search-by-color). You can also filter on taxonomy attribute handles by their bare name, such as `fit`. The `attribute_facets.` prefix is not accepted, except for `attribute_facets.color`. See [Facet names](/api-reference/search-products#facet-names) for the full list.
 
 To remove products instead, send the same facet shape in `exclude_facets`. For example, `"exclude_facets": [{"name": "brand_name", "values": ["acme"]}]` drops one brand.
 

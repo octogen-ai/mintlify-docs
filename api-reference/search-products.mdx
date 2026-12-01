@@ -376,8 +376,8 @@ Use these values for the `name` field in each facet object. Each facet has one p
 | `product_type` | Product type classification (e.g. `"hoodie"`, `"sneaker"`). |
 | `gender` | Target gender: `male`, `female`, or `unisex`. |
 | `age_groups` | Target age group: `infant`, `toddler`, `kids`, or `adult`. |
-| `color` | Specific color label as indexed from the merchant. |
-| `color_family` | Normalized color family, such as `black`, `blue`, or `green`. |
+| `color` | Color shade: a CSS color name such as `darkseagreen` or `navy`, plus `bronze` and `multi`. Other values return a `422`. |
+| `color_family` | One of 12 color families, such as `black`, `blue`, or `green`. |
 | `is_activewear` | Whether the product is activewear. |
 | `category_path.depth_0` | Top-level category. |
 | `category_path.depth_1` | Second-level category. |
@@ -388,6 +388,8 @@ Use these values for the `name` field in each facet object. Each facet has one p
 | `category_path.depth_6` | Seventh-level category. |
 
 You can also filter on brand profile facets, such as `brand_origin_country`, and on taxonomy attribute handles by their bare name, such as `fit`. Don't add the `attribute_facets.` prefix: `attribute_facets.fit` returns a `422`. The one exception is the attribute named `color`, which you send as `attribute_facets.color` because `color` already names the facet above.
+
+[`GET /taxonomy/colors`](/api-reference/list-taxonomy-colors) lists every `color` and `color_family` value. See [Search by color](/guides/search-by-color).
 
 To discover valid values, list categories and their `category_path.depth_N` facets with [`GET /taxonomy/categories`](/api-reference/list-taxonomy-categories), a category's attributes with [`GET /taxonomy/attributes`](/api-reference/list-taxonomy-attributes), and an attribute's value handles with [`GET /taxonomy/attributes/{handle}/values`](/api-reference/list-taxonomy-attribute-values). To see how many products each value would return under your filters, use [`POST /products/facet-counts`](/api-reference/count-product-facets).
 

@@ -1,0 +1,101 @@
+---
+title: "GET /taxonomy/colors — list color facet values"
+description: "List every value the color_family and color search facets accept, with each shade's color family."
+sidebarTitle: "List Colors"
+---
+
+`GET /taxonomy/colors` lists every value the `color_family` and `color` facets accept on [`POST /products/search`](/api-reference/search-products) and [`POST /products/facet-counts`](/api-reference/count-product-facets): 12 color families, and 150 shades, each with its family. Send any value unchanged, such as `{"name": "color", "values": ["navy"]}`. Any other value for these two facets returns a `422`.
+
+<Note>
+  These are definitions, not inventory. A value listed here may match no product in your catalog scope. To see which colors have products, with counts, use [`POST /products/facet-counts`](/api-reference/count-product-facets) with `facet_names: ["color_family", "color"]`.
+</Note>
+
+`attribute_facets.color` is a separate taxonomy filter, for categories that have a Color attribute. Its values, such as `color__navy` and `color__clear`, are listed at [`GET /taxonomy/attributes/color/values`](/api-reference/list-taxonomy-attribute-values). They are not `color` shades.
+
+This endpoint is not billed. It is rate limited like every `/v1` route. The list changes only when StoreRouter adds a value, and responses can be cached for a day (`Cache-Control: private, max-age=86400`).
+
+## Request
+
+```bash
+curl "https://api.storerouter.ai/v1/taxonomy/colors" \
+  -H "Authorization: Bearer $STOREROUTER_API_KEY"
+```
+
+The endpoint takes no parameters.
+
+## Response
+
+<ResponseField name="facets" type="TaxonomyColorFacet[]" required>
+  One entry per color facet, `color_family` first. Read each entry by its `facetName`.
+
+  <Expandable title="color_family entry">
+    <ResponseField name="facetName" type="string" required>
+      `color_family`.
+    </ResponseField>
+
+    <ResponseField name="values" type="string[]" required>
+      The 12 families, in lowercase: `pink`, `red`, `orange`, `brown`, `yellow`, `green`, `blue`, `purple`, `white`, `gray`, `black`, and `multicolor`.
+    </ResponseField>
+  </Expandable>
+
+  <Expandable title="color entry">
+    <ResponseField name="facetName" type="string" required>
+      `color`.
+    </ResponseField>
+
+    <ResponseField name="values" type="TaxonomyColorValue[]" required>
+      The 150 shades: the CSS named colors, plus `bronze` and `multi`.
+
+      <Expandable title="TaxonomyColorValue properties">
+        <ResponseField name="value" type="string" required>
+          Shade name, such as `darkseagreen`. Send it unchanged in a `color` facet.
+        </ResponseField>
+
+        <ResponseField name="colorFamily" type="string" required>
+          The family the shade belongs to, such as `green`. It is one of the `color_family` values. Every shade belongs to exactly one family.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example response
+
+Shortened: the `color` entry lists all 150 shades.
+
+```json
+{
+  "facets": [
+    {
+      "facetName": "color_family",
+      "values": ["pink", "red", "orange", "brown", "yellow", "green",
+                 "blue", "purple", "white", "gray", "black", "multicolor"]
+    },
+    {
+      "facetName": "color",
+      "values": [
+        {"value": "aliceblue", "colorFamily": "white"},
+        {"value": "darkseagreen", "colorFamily": "green"},
+        {"value": "multi", "colorFamily": "multicolor"}
+      ]
+    }
+  ]
+}
+```
+
+To find sage green linen shirts, send a shade from the list:
+
+```json
+{
+  "q": "linen shirt",
+  "facets": [{"name": "color", "values": ["darkseagreen"]}]
+}
+```
+
+See [Search by color](/guides/search-by-color) for how to choose between a shade and a family, and how to read each result's color.
+
+## Errors
+
+This endpoint has no endpoint-specific errors. Merchant organization keys receive a `403`. See the [overview](/api-reference/overview#error-model) for authentication and rate-limit errors.
+
+Operation ID: `listTaxonomyColors`. The MCP equivalent is the `taxonomy_colors` tool. Typed SDK methods arrive in the next Python and TypeScript SDK releases.
