@@ -140,7 +140,7 @@ curl https://api.storerouter.ai/v1/products/facet-counts \
 </ResponseField>
 
 <ResponseField name="attributes" type="AttributeCounts[]" required>
-  One entry per counted attribute, in request order, or in derived order with `derive_attributes`.
+  One entry per counted attribute, in request order, or in derived order with `derive_attributes`. Search returns the same `handle` and value strings on each item with [`"include": ["attributes"]`](/api-reference/search-products#item-attributes), so you can filter a page of results by a counted value.
 
   <Expandable title="AttributeCounts properties">
     <ResponseField name="handle" type="string" required>
