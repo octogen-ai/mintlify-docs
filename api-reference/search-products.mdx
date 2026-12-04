@@ -109,6 +109,10 @@ Every field is optional. Unknown fields return a `422`.
   Spreads page 1 across retailers and removes products whose image repeats one already on the page. Applies only to page 1, with no effect when you send `catalogs`, your key is limited to specific catalogs, or you filter by `brand_name`. Keep the same value when continuing a cursor.
 </ParamField>
 
+<ParamField body="include" type="string[]">
+  Optional item fields to add to each result. The only value is `"attributes"`, which adds each item's taxonomy [`attributes`](#item-attributes). Omit it for the default item fields; responses without it are unchanged.
+</ParamField>
+
 ### Validation rules
 
 The API rejects these requests with a `422`:
@@ -126,6 +130,7 @@ The API rejects these requests with a `422`:
 - `similar_to_brands` that is empty, has more than 10 names, or has a blank name.
 - `catalogs` that is empty or has more than 500 keys.
 - `stores` that is empty, has more than 20 domains, or includes a blank domain; or sending both `catalogs` and `stores`.
+- An `include` value other than `"attributes"`, or a repeated value.
 - An unknown facet name, or an unknown field anywhere in the body.
 
 ### Removed fields
@@ -210,6 +215,10 @@ curl -sS https://api.storerouter.ai/v1/products/search \
     <ResponseField name="updatedAt" type="datetime | null">
       ISO 8601 UTC timestamp of the last update to this product record.
     </ResponseField>
+
+    <ResponseField name="attributes" type="object">
+      Only with `"include": ["attributes"]`. Taxonomy attribute values keyed by attribute handle, each a list of value handles, for example `{"material": ["material__suede"]}`. See [Item attributes](#item-attributes).
+    </ResponseField>
   </Expandable>
 </ResponseField>
 
@@ -275,6 +284,35 @@ curl -sS https://api.storerouter.ai/v1/products/search \
   }
 }
 ```
+
+## Item attributes
+
+Send `"include": ["attributes"]` to get each item's taxonomy attributes, so you can filter a page of results yourself without searching again for each value:
+
+```bash
+curl -sS https://api.storerouter.ai/v1/products/search \
+  -H "Authorization: Bearer $OCTOGEN_PLATFORM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"q": "suede chelsea boots", "include": ["attributes"], "limit": 50}'
+```
+
+Each item then carries `attributes`:
+
+```json
+{
+  "uuid": "pg-…",
+  "title": "Suede Chelsea Boot",
+  "attributes": {
+    "material": ["material__suede"],
+    "shoe_closure_type": ["shoe_closure_type__elastic"]
+  }
+}
+```
+
+- Keys are attribute handles and values are value handles, spelled exactly as [`POST /products/facet-counts`](/api-reference/count-product-facets) returns them in `attributes[].handle` and `attributes[].values[].value`. A value you counted there matches the same string on an item.
+- Only attributes with values appear. A product without any has `"attributes": {}`.
+- Without `include` the field is absent.
+- Attributes add roughly 0.5 KB per item to the response; latency is unchanged.
 
 ## Effective query
 

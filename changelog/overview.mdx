@@ -3,6 +3,12 @@ title: "Changelog"
 description: "New features, improvements, and fixes for the Octogen Platform."
 ---
 
+<Update label="December 4, 2026" description="Taxonomy attributes on search results">
+
+- **[`POST /v1/products/search`](/api-reference/search-products#item-attributes)** accepts `"include": ["attributes"]`. Each result then carries `attributes`: its taxonomy attribute values, keyed by attribute handle, such as `{"material": ["material__suede"]}`. The handles and values are the ones [`POST /v1/products/facet-counts`](/api-reference/count-product-facets) counts, so you can filter a page of results by a counted value without searching again. The MCP `search_products` tool accepts the same option. Responses without `include` are unchanged.
+
+</Update>
+
 <Update label="December 1, 2026" description="Search by color: color values and shade counts">
 
 - **[`GET /v1/taxonomy/colors`](/api-reference/list-taxonomy-colors)** lists every value the `color_family` and `color` search facets accept: 12 color families and 150 shades, each with its family. The MCP equivalent is the new `taxonomy_colors` tool. The endpoint is not billed.
