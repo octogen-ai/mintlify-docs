@@ -1,10 +1,10 @@
 ---
 title: "GET /taxonomy/categories — list taxonomy categories"
-description: "List StoreRouter's root taxonomy categories, or one category's direct children, each with the search facets that select it."
+description: "List StoreRouter's root taxonomy categories or one category's direct children, or find categories by name, each with the search facets that select it."
 sidebarTitle: "List Categories"
 ---
 
-`GET /taxonomy/categories` walks StoreRouter's canonical product taxonomy, the category tree that enrichment assigns every indexed product to. Without `parent`, it returns the root categories. With `parent`, it returns that category's direct children.
+`GET /taxonomy/categories` walks StoreRouter's canonical product taxonomy, the category tree that enrichment assigns every indexed product to. Without `parent`, it returns the root categories. With `parent`, it returns that category's direct children. With `q`, it returns the categories the words in `q` name, best match first: `couch` finds `Sofas`, and `men's cashmere overcoat` finds `Overcoats`.
 
 Each category includes the `facets` that select it. Send them unchanged in `facets` on [`POST /products/search`](/api-reference/search-products), or as a category on [`POST /products/facet-counts`](/api-reference/count-product-facets).
 
@@ -21,6 +21,13 @@ curl "https://api.storerouter.ai/v1/taxonomy/categories?parent=Apparel%20%26%20A
   -H "Authorization: Bearer $STOREROUTER_API_KEY"
 ```
 
+To find a category by name instead of walking the tree:
+
+```bash
+curl "https://api.storerouter.ai/v1/taxonomy/categories?q=couch&limit=2" \
+  -H "Authorization: Bearer $STOREROUTER_API_KEY"
+```
+
 ### Query parameters
 
 <ParamField query="parent" type="string">
@@ -31,6 +38,16 @@ curl "https://api.storerouter.ai/v1/taxonomy/categories?parent=Apparel%20%26%20A
   - A category path, root first and separated by ` > `, in any letter case, such as `Apparel & Accessories > Clothing`.
 
   The lowercase `category_path.depth_N` values joined with ` > ` also name their category.
+
+  With `q`, `parent` limits the search to its descendants instead: `q=trainers&parent=apparel` returns `Sneakers`, without the `Chopstick Trainers` that the same `q` finds under Home & Garden.
+</ParamField>
+
+<ParamField query="q" type="string">
+  Words that name a category, in everyday language, such as `couch`, `trainers`, or `chelsea boots`. Up to 200 characters.
+
+  Plurals, common synonyms, British and American spellings, and small typos match. Words that name no category, such as a material or a color, are ignored rather than failing the search. A `q` that names no category returns an empty `categories` list, not an error.
+
+  Results are ordered best match first and paged like a listing: `total` counts every match.
 </ParamField>
 
 <ParamField query="offset" type="integer" default="0">
@@ -48,11 +65,11 @@ curl "https://api.storerouter.ai/v1/taxonomy/categories?parent=Apparel%20%26%20A
 </ResponseField>
 
 <ResponseField name="parent" type="TaxonomyCategory | null" required>
-  The requested parent category. `null` when listing root categories.
+  The requested parent category. `null` when listing root categories, or when searching with `q` and no `parent`.
 </ResponseField>
 
 <ResponseField name="categories" type="TaxonomyCategory[]" required>
-  This page of categories.
+  This page of categories. With `q`, best match first.
 
   <Expandable title="TaxonomyCategory properties">
     <ResponseField name="id" type="string" required>
@@ -82,7 +99,7 @@ curl "https://api.storerouter.ai/v1/taxonomy/categories?parent=Apparel%20%26%20A
 </ResponseField>
 
 <ResponseField name="total" type="integer" required>
-  Number of categories across all pages.
+  Number of categories across all pages. With `q`, the number of matching categories.
 </ResponseField>
 
 <ResponseField name="nextOffset" type="integer | null" required>
@@ -136,12 +153,50 @@ curl "https://api.storerouter.ai/v1/taxonomy/categories?parent=Apparel%20%26%20A
 }
 ```
 
+### Example response with `q`
+
+`q=couch&limit=2` returns `Sofas` first:
+
+```json
+{
+  "taxonomyVersion": "v4",
+  "parent": null,
+  "categories": [
+    {
+      "id": "cb6d54a5-64c8-5f57-8a65-ad2809c9eec6",
+      "name": "Sofas",
+      "path": "Furniture > Sofas",
+      "depth": 1,
+      "childCount": 4,
+      "facets": [
+        {"name": "category_path.depth_0", "values": ["furniture"]},
+        {"name": "category_path.depth_1", "values": ["sofas"]}
+      ]
+    },
+    {
+      "id": "efa67691-af88-5647-aa0c-4c4fb4cdd6f8",
+      "name": "Sectional Sofas",
+      "path": "Furniture > Sofas > Sectional Sofas",
+      "depth": 2,
+      "childCount": 0,
+      "facets": [
+        {"name": "category_path.depth_0", "values": ["furniture"]},
+        {"name": "category_path.depth_1", "values": ["sofas"]},
+        {"name": "category_path.depth_2", "values": ["sectional sofas"]}
+      ]
+    }
+  ],
+  "total": 4,
+  "nextOffset": 2
+}
+```
+
 ## Errors
 
 | Status | `detail` | Cause |
 | --- | --- | --- |
-| `404` | `taxonomy_category_not_found` | `parent` names no category. |
-| `422` | Validation array | `offset` or `limit` is out of range, or `parent` is blank. |
+| `404` | `taxonomy_category_not_found` | `parent` names no category. A `q` that matches nothing is not an error. |
+| `422` | Validation array | `offset` or `limit` is out of range, `parent` or `q` is blank, or `q` is longer than 200 characters. |
 
 See the [overview](/api-reference/overview#error-model) for authentication and rate-limit errors.
 
@@ -150,4 +205,4 @@ See the [overview](/api-reference/overview#error-model) for authentication and r
 - List a category's attributes with [`GET /taxonomy/attributes`](/api-reference/list-taxonomy-attributes).
 - Count the products in each category with [`POST /products/facet-counts`](/api-reference/count-product-facets).
 
-Operation ID: `listTaxonomyCategories`. SDK methods: Python `list_taxonomy_categories(parent=..., offset=..., limit=...)`; TypeScript `listTaxonomyCategories({ parent, offset, limit })`. The MCP equivalent is [`taxonomy_tree`](/mcp/overview#taxonomy-discovery-tools).
+Operation ID: `listTaxonomyCategories`. SDK methods: Python `list_taxonomy_categories(parent=..., q=..., offset=..., limit=...)`; TypeScript `listTaxonomyCategories({ parent, q, offset, limit })`. The MCP equivalent is [`taxonomy_tree`](/mcp/overview#taxonomy-discovery-tools).

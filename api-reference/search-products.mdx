@@ -429,7 +429,7 @@ You can also filter on brand profile facets, such as `brand_origin_country`, and
 
 [`GET /taxonomy/colors`](/api-reference/list-taxonomy-colors) lists every `color` and `color_family` value. See [Search by color](/guides/search-by-color).
 
-To discover valid values, list categories and their `category_path.depth_N` facets with [`GET /taxonomy/categories`](/api-reference/list-taxonomy-categories), a category's attributes with [`GET /taxonomy/attributes`](/api-reference/list-taxonomy-attributes), and an attribute's value handles with [`GET /taxonomy/attributes/{handle}/values`](/api-reference/list-taxonomy-attribute-values). To see how many products each value would return under your filters, use [`POST /products/facet-counts`](/api-reference/count-product-facets).
+To discover valid values, list categories and their `category_path.depth_N` facets with [`GET /taxonomy/categories`](/api-reference/list-taxonomy-categories), or find one by name with its `q` parameter, a category's attributes with [`GET /taxonomy/attributes`](/api-reference/list-taxonomy-attributes), and an attribute's value handles with [`GET /taxonomy/attributes/{handle}/values`](/api-reference/list-taxonomy-attribute-values). To see how many products each value would return under your filters, use [`POST /products/facet-counts`](/api-reference/count-product-facets).
 
 ## Pagination
 

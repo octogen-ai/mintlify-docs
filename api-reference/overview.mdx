@@ -59,7 +59,7 @@ The taxonomy endpoints return the canonical categories and enrichment attributes
 
 | Method | Path | Operation | Description |
 | --- | --- | --- | --- |
-| `GET` | `/taxonomy/categories` | `listTaxonomyCategories` | Root categories, or one category's direct children, with the facets that select each. |
+| `GET` | `/taxonomy/categories` | `listTaxonomyCategories` | Root categories, one category's direct children, or the categories a few words name (`q`), with the facets that select each. |
 | `GET` | `/taxonomy/attributes` | `listTaxonomyAttributes` | The attributes a category carries, such as `neckline` for dresses, with their facet names. |
 | `GET` | `/taxonomy/attributes/{handle}/values` | `listTaxonomyAttributeValues` | One attribute's canonical value handles and labels. |
 
