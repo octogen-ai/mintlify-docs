@@ -3,6 +3,12 @@ title: "Changelog"
 description: "New features, improvements, and fixes for the Octogen Platform."
 ---
 
+<Update label="December 8, 2026" description="Find taxonomy categories by name">
+
+- **[`GET /v1/taxonomy/categories`](/api-reference/list-taxonomy-categories)** accepts `q`: words that name a category, such as `couch` or `men's cashmere overcoat`. It returns the matching categories best match first, each with the facets that select it, so you can go from a shopper's words to a category filter in one call. Plurals, common synonyms, British and American spellings, and small typos match. With `parent`, only that category's descendants are searched. A `q` that names no category returns an empty list. Requests without `q` are unchanged, and the endpoint is still not billed.
+
+</Update>
+
 <Update label="December 4, 2026" description="Taxonomy attributes on search results">
 
 - **[`POST /v1/products/search`](/api-reference/search-products#item-attributes)** accepts `"include": ["attributes"]`. Each result then carries `attributes`: its taxonomy attribute values, keyed by attribute handle, such as `{"material": ["material__suede"]}`. The handles and values are the ones [`POST /v1/products/facet-counts`](/api-reference/count-product-facets) counts, so you can filter a page of results by a counted value without searching again. The MCP `search_products` tool accepts the same option. Responses without `include` are unchanged.
