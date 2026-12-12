@@ -10,7 +10,7 @@ The StoreRouter TypeScript SDK gives you a fully typed, async client for the Sto
 
 <Steps>
   <Step title="Install the package">
-    Requires Node.js 20 or later. The SDK ships as ESM only. This page documents version 0.9.0.
+    Requires Node.js 20 or later. The SDK ships as ESM only. The current version is 0.18.0.
 
     ```bash
     npm install @octogen-ai/sdk
@@ -58,15 +58,31 @@ an SDK release that predates the domain migration.
 | ----------- | ------------------------- | ------------------------------ | --------------------------------------------------------------------- |
 | `apiKey`    | `string`                  | `process.env.OCTOGEN_PLATFORM_API_KEY` | Your Platform API key.                                                |
 | `baseUrl`   | `string`                  | Set explicitly below           | Override the API base URL (useful for testing).                       |
-| `timeoutMs` | `number`                  | `30000`                        | Request timeout in milliseconds.                                      |
+| `timeoutMs` | `number`                  | `190000` for lookup and parse, `30000` otherwise | Request timeout in milliseconds. Setting it applies to every method, lookup included. |
 | `fetch`     | `FetchLike`               | `globalThis.fetch`             | Custom fetch function — useful for edge runtimes or test mocks.       |
 
 ```typescript
 const client = new OctogenClient({
-  timeoutMs: 10_000,
+  timeoutMs: 60_000,
   baseUrl: "https://api.storerouter.ai/v1",
 });
 ```
+
+### Timeouts
+
+Without a `timeoutMs`, `lookupProduct` and `parseProductAlias` wait 190 seconds, because a lookup that resolves a product on demand can take up to 180 seconds. Every other method waits 30 seconds.
+
+`timeoutMs` on the client applies to every method, lookup included. Every method also takes `timeoutMs` in its options, which wins over both:
+
+```typescript
+// With the client above, every call waits 60 s unless the call sets its own timeoutMs.
+await client.lookupProduct(url, { resolutionMode: "index_only", timeoutMs: 10_000 }); // this call: 10 s
+await client.searchProducts({ q: "linen dress" }, { timeoutMs: 5_000 }); // this call: 5 s
+```
+
+`fetchRaw` also takes `timeoutMs`. It waits 30 seconds unless you set one, even for a lookup path.
+
+If you set a shorter timeout for an `auto` or `on_demand_only` lookup, the SDK can give up before StoreRouter answers. Use `resolutionMode: "index_only"` when you need a fast answer.
 
 ## Methods
 
@@ -79,7 +95,7 @@ async lookupProduct(
 ): Promise<MerchantProductUrlLookupResponse>
 ```
 
-Resolves a product page URL from StoreRouter's index or with on-demand product resolution. Set `resolutionMode: "index_only"` when your integration requires indexed identity and catalog context.
+Resolves a product page URL from StoreRouter's index or with on-demand product resolution. Set `resolutionMode: "index_only"` when your integration requires indexed identity and catalog context, or when you need a fast answer. An `auto` or `on_demand_only` lookup can take up to 180 seconds; it waits 190 seconds by default, and `timeoutMs` in the options sets the wait for this call (see [Timeouts](#timeouts)).
 
 ```typescript
 const result = await client.lookupProduct(

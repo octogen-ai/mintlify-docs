@@ -22,6 +22,8 @@ Content-Type: application/json
 
 <ParamField body="resolutionMode" type="string" default="auto">
   Source selection policy. `auto` checks the index and then resolves on demand after a miss. `index_only` never performs outbound work. `on_demand_only` skips the index. Allowed values: `auto`, `index_only`, `on_demand_only`.
+
+  An `auto` or `on_demand_only` lookup can take up to 180 seconds, so set your client timeout to at least 190 seconds. Use `index_only` for a fast answer.
 </ParamField>
 
 <ParamField body="onDemandCachePolicy" type="string" default="prefer_cache">
@@ -286,7 +288,7 @@ curl -sS https://api.storerouter.ai/v1/products/lookup \
 | `429` | `rate_limit_exceeded` or `product_lookup_rate_limited` | A service-wide lookup budget is exhausted. Honor `Retry-After`. |
 | `502` | `product_lookup_upstream_failed` | The merchant page failed upstream. |
 | `503` | `product_lookup_fallback_unavailable` | On-demand resolution is temporarily unavailable. |
-| `504` | `product_lookup_timed_out` | The bounded lookup deadline expired. |
+| `504` | `product_lookup_timed_out` | The lookup did not finish within its 180-second deadline. |
 
 See [Error Handling](/guides/error-handling) and [Rate Limits](/guides/rate-limits).
 
