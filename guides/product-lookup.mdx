@@ -20,7 +20,7 @@ The response always identifies its source:
 | `resolutionMode` | Behavior | Use it when |
 | --- | --- | --- |
 | `auto` | Check the index, then use on-demand resolution on a miss. This is the default. | A user gives you a product URL and either source is acceptable. |
-| `index_only` | Check only the catalogs available to your API key. Never fetch the product page. | You require indexed identity, predictable index latency, or the previous lookup behavior. |
+| `index_only` | Check only the catalogs available to your API key. Never fetch the product page, so the answer comes back fast. | You need a fast answer, or you require indexed identity and catalog context. |
 | `on_demand_only` | Skip the index and resolve the current product page. | You explicitly need fresh page metadata or are testing the on-demand path. |
 
 Requests that can use on-demand resolution also accept `onDemandCachePolicy`:
@@ -96,7 +96,9 @@ if (result.source === "indexed") {
 </CodeGroup>
 
 <Note>
-  On-demand resolution is synchronous and bounded. It reads the returned HTML but does not render JavaScript. Allow up to 8 seconds for a cold request, and use your normal timeout and retry policy for transient errors.
+  A lookup in `auto` or `on_demand_only` mode can take up to 180 seconds, because StoreRouter may fetch and read the product page before it answers. Set your HTTP client's timeout to at least 190 seconds for these requests. The [Python](/sdks/python) and [TypeScript](/sdks/typescript) SDKs wait 190 seconds for a lookup by default.
+
+  An `auto` lookup of a URL that is already indexed answers quickly. For a fast answer every time, use `index_only`: it checks the index only and never fetches the page.
 </Note>
 
 ## Handle indexed and on-demand results
@@ -203,6 +205,6 @@ An index-only miss returns `404 product_not_found`, matching the previous Produc
 | `429` | `rate_limit_exceeded` or `product_lookup_rate_limited` | Wait for the `Retry-After` interval, then retry with backoff. |
 | `502` | `product_lookup_upstream_failed` | The merchant page failed upstream. Retry with backoff. |
 | `503` | `product_lookup_fallback_unavailable` | On-demand resolution is temporarily unavailable. Retry later or use `index_only`. |
-| `504` | `product_lookup_timed_out` | The bounded lookup deadline expired. Retry with backoff. |
+| `504` | `product_lookup_timed_out` | The lookup did not finish within its 180-second deadline. Retry with backoff, or use `index_only` for a fast answer. |
 
 All Product Lookup calls use the service-wide API budget described in [Rate Limits](/guides/rate-limits). See [Error Handling](/guides/error-handling) for the SDK exception model and general retry guidance.

@@ -127,9 +127,9 @@ StoreRouter API errors fall into two categories:
   <Accordion title="504 — Lookup timed out">
     **SDK exception:** `OctogenAPIError` with `status_code` (Python) / `statusCode` (TypeScript) equal to `504`
 
-    Product Lookup returns `detail: "product_lookup_timed_out"` when its bounded synchronous deadline expires.
+    Product Lookup returns `detail: "product_lookup_timed_out"` when the lookup does not finish within its 180-second deadline. Only an `auto` or `on_demand_only` lookup, which can fetch the product page, runs that long. Set your client timeout to at least 190 seconds so that you receive this response rather than a client-side timeout.
 
-    **Recovery:** Retry with exponential backoff. Repeated timeouts can indicate that the merchant page is slow or unavailable.
+    **Recovery:** Retry with exponential backoff. Repeated timeouts can indicate that the merchant page is slow or unavailable. If you need a fast answer, use `resolutionMode: "index_only"`, which never fetches the page.
   </Accordion>
 </AccordionGroup>
 
