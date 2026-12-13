@@ -165,7 +165,9 @@ curl -sS https://api.storerouter.ai/v1/products/lookup \
       Strongest page evidence used for the result.
     </ResponseField>
     <ResponseField name="rendered" type="boolean">
-      `false` for the current direct-HTML path.
+      `true` if StoreRouter extracted the product from a page rendered by a browser. `false` if it used the original HTML. A browser attempt alone doesn't set this field to `true`.
+
+      Cache hits preserve the original value. Catalog extractors omit this field, so treat a missing value as unknown.
     </ResponseField>
     <ResponseField name="missingFields" type="string[]">
       Expected fields that were not available.
