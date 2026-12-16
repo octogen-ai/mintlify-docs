@@ -87,6 +87,7 @@
               "api-reference/retrieve-product",
               "api-reference/retrieve-products",
               "api-reference/more-like-this",
+              "api-reference/find-by-image",
               "api-reference/count-product-facets"
             ]
           },

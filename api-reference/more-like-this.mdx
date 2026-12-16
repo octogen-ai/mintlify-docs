@@ -6,6 +6,8 @@ sidebarTitle: "More Like This"
 
 `POST /products/more-like-this` returns products similar to a source product. The API resolves the source by URL or UUID within your catalog grants, builds the similarity query from indexed product enrichment, excludes the source product from results, and returns a standard product list page. The source can also be an **image** — see [Image sources](#image-sources).
 
+To find the pictured item itself, including the original listing or the same item at another store, use [Find by Image](/api-reference/find-by-image).
+
 Use this endpoint for related product rails, substitutions, recommendation modules, and agent workflows that start from a known product. To see the strategies side by side with live results, open the [interactive demo](https://storerouter.ai/demos/mlt-api.html) or the [strategy recipes guide](/guides/mlt-strategy-recipes). For the image input, open the [image input demo](https://storerouter.ai/demos/mlt-image-api.html).
 
 ## Request

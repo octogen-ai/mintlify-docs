@@ -1,0 +1,127 @@
+---
+title: "Find by Image"
+description: "Search for the item in a photo and get up to ten listings ranked by visual similarity."
+---
+
+`POST /v1/products/find-by-image` can return the original listing, the same item at another store, or a similar product. For recommendations that exclude a known source product, use [More Like This](/api-reference/more-like-this).
+
+## Send a photo
+
+Crop tightly around one item. For example, if a photo shows a bag and a jacket, crop around the bag to search for it.
+
+Set `OCTOGEN_PLATFORM_API_KEY` to your [Developer API key](/authentication). Send a JSON object with a top-level `image` and an optional `brand`. Choose **one** image input.
+
+| Input | What to send |
+| --- | --- |
+| `image.url` | A public HTTPS URL pointing directly to the image. Use port 443 and up to 2,048 characters. Omit credentials and fragments. The API won’t follow redirects. |
+| `image.b64` | Standard base64 bytes without a data URI prefix. Choose this if the URL requires sign-in. |
+
+Use a single-frame JPEG, PNG, or WebP up to **8 MiB** and **16 million pixels**. The JSON body limit is 12 MiB.
+
+For a URL, set `IMAGE_URL` to the image address. For an upload, save the crop as `crop.jpg`. The curl examples use `jq`. The Python example uses `requests`.
+
+<CodeGroup>
+
+```bash URL (curl)
+jq -n --arg url "$IMAGE_URL" '{image: {url: $url}}' |
+  curl -sS https://api.storerouter.ai/v1/products/find-by-image \
+    -H "Authorization: Bearer $OCTOGEN_PLATFORM_API_KEY" \
+    -H "Content-Type: application/json" \
+    --data-binary @-
+```
+
+```python Upload (Python)
+import base64
+import os
+from pathlib import Path
+
+import requests
+
+photo = base64.b64encode(Path("crop.jpg").read_bytes()).decode("ascii")
+body = {"image": {"b64": photo}}
+# If you know the brand, add it here.
+# body["brand"] = "Example Studio"
+
+response = requests.post(
+    "https://api.storerouter.ai/v1/products/find-by-image",
+    headers={"Authorization": f"Bearer {os.environ['OCTOGEN_PLATFORM_API_KEY']}"},
+    json=body,
+    timeout=25,
+)
+response.raise_for_status()
+result = response.json()
+print(result["requestId"], result["brandStatus"])
+for match in result["items"]:
+    product = match["product"]
+    photo_url = (product.get("primaryImage") or {}).get("cdnUrl")
+    print(product["productUrl"], photo_url, match["visualSimilarity"])
+```
+
+```bash Upload (curl)
+base64 < crop.jpg | tr -d '\r\n' |
+  jq -Rs '{image: {b64: .}}' |
+  curl -sS https://api.storerouter.ai/v1/products/find-by-image \
+    -H "Authorization: Bearer $OCTOGEN_PLATFORM_API_KEY" \
+    -H "Content-Type: application/json" \
+    --data-binary @-
+```
+
+</CodeGroup>
+
+## Narrow results by brand
+
+If you know the brand, set `brand` alongside `image`. Use the full brand name, with 1 to 128 printable characters. Omit the field if you're unsure. This example uses a fictional URL and brand.
+
+```json
+{
+  "image": {"url": "https://images.example.org/bag.jpg"},
+  "brand": "Example Studio"
+}
+```
+
+Check `brandStatus` before treating results as brand matches.
+
+| `brandStatus` | How to interpret the results |
+| --- | --- |
+| `not_requested` | You omitted `brand`. Results can include any brand. |
+| `filtered` | Every listing passed the brand filter. If only two match, you get two. |
+| `fallback` | No eligible listings passed the filter. StoreRouter searched again using only the image, so other brands can appear. |
+
+## Read the matches
+
+This example shows selected fields from the first match.
+
+```json
+{
+  "requestId": "e067aef9-1605-49c2-93fe-a58570784d1b",
+  "method": "visual-v1",
+  "brandStatus": "filtered",
+  "items": [
+    {
+      "product": {
+        "uuid": "prd-00000000-0000-4000-8000-000000000001",
+        "productUrl": "https://shop.example.org/bag",
+        "primaryImage": {"cdnUrl": "https://images.example.org/bag.jpg"}
+      },
+      "visualSimilarity": 0.81
+    }
+  ]
+}
+```
+
+- Display `items` in order. Each listing URL appears once. The list can be empty. There’s no pagination.
+- Each `product` is a [ProductSummary](/api-reference/models/product#productsummary). Use `primaryImage.cdnUrl` for the photo when available and `uuid` to [retrieve details](/api-reference/retrieve-product).
+- `visualSimilarity` ranges from −1 to 1. Higher scores mean greater visual similarity. A high score alone can’t confirm that two listings show the same item.
+- Save `requestId` to share with support if a search misses the intended item.
+
+Each successful request counts as one [More Like This request](/guides/pricing-and-billing), including a fallback or an empty list. Failed requests are unbilled.
+
+## Troubleshoot a request
+
+| HTTP status | What to do |
+| --- | --- |
+| `401`, `403`, `404` | Check the [API key](/authentication), its Developer organization, and whether the key permits this operation. |
+| `413` | Reduce the image dimensions or file size. |
+| `415` | Set `Content-Type: application/json`. |
+| `422` | Check the encoding for uploads or public access for URLs. Send exactly one image source and omit extra fields such as `limit` or `catalogs`. |
+| `429`, `503`, `504` | Follow [retry guidance](/guides/error-handling) and respect `Retry-After` when present. |
