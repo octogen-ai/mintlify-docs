@@ -3,6 +3,12 @@ title: "Changelog"
 description: "New features, improvements, and fixes for the Octogen Platform."
 ---
 
+<Update label="December 16, 2026" description="Find listings for an item in a photo">
+
+[Find by Image](/api-reference/find-by-image) accepts a public HTTPS image URL or a base64 upload and an optional brand. It returns up to ten listings ranked by visual similarity. Check `brandStatus` to see whether the service used the brand filter or fell back to the image alone.
+
+</Update>
+
 <Update label="December 8, 2026" description="Find taxonomy categories by name">
 
 - **[`GET /v1/taxonomy/categories`](/api-reference/list-taxonomy-categories)** accepts `q`: words that name a category, such as `couch` or `men's cashmere overcoat`. It returns the matching categories best match first, each with the facets that select it, so you can go from a shopper's words to a category filter in one call. Plurals, common synonyms, British and American spellings, and small typos match. With `parent`, only that category's descendants are searched. A `q` that names no category returns an empty list. Requests without `q` are unchanged, and the endpoint is still not billed.

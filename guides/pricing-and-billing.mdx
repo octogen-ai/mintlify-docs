@@ -16,9 +16,12 @@ Prices are in USD.
 | Product search with cached query understanding | &#36;0.002 (&#36;2 per 1,000 requests) |
 | Product lookup and parse | &#36;0.002 (&#36;2 per 1,000 requests) |
 | More Like This | &#36;0.008 (&#36;8 per 1,000 requests) |
+| [Find by Image](/api-reference/find-by-image) | &#36;0.008 (&#36;8 per 1,000 requests) |
 | Product retrieve (by id, single or batch) | Free |
 
 Successful HTTP 2xx requests are charged. Each successful attempt is charged separately, including repeats, retries, and pagination.
+
+Find by Image counts as one More Like This request, even when the brand filter finds no matches and the service repeats the search with the image alone.
 
 A product search is priced by whether StoreRouter runs a model to understand `q`. More Like This costs the same as a search with model inference, for every source form (URL, id, image, or several sources). A search whose mode was not recorded is charged as a search without model inference.
 

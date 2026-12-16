@@ -50,7 +50,8 @@ The Catalog API reference documents these endpoints.
 | `POST` | `/products/lookup` | `lookupProduct` | Resolves a product page URL to a full product record. |
 | `GET` | `/products/retrieve/{uuid}` | `retrieveProduct` | Reads back a product you already hold an id for, from the index only. |
 | `POST` | `/products/retrieve` | `retrieveProducts` | Reads back 1–50 products by id, in request order. |
-| `POST` | `/products/more-like-this` | `moreLikeThisProducts` | Finds products similar to a source product URL or UUID. |
+| `POST` | `/products/more-like-this` | `moreLikeThisProducts` | Finds similar products from a product URL, UUID, or image. |
+| `POST` | [`/products/find-by-image`](/api-reference/find-by-image) | `findProductsByImage` | Finds up to ten listings for the item in a photo, optionally filtered by brand. |
 | `POST` | `/products/facet-counts` | `countProductFacets` | Counts the products a search would filter to, per category, attribute value, or facet value. |
 
 ## Taxonomy endpoints
