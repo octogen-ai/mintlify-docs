@@ -35,6 +35,8 @@ X-RateLimit-Reset: 1749593400
 { "detail": "rate_limit_exceeded" }
 ```
 
+[Find by Image](/api-reference/find-by-image) can return `429` with `detail: "image_capacity_exceeded"` even if your organization has requests left. Wait for the interval in `Retry-After` and reduce the number of images you send in parallel.
+
 Product Lookup can also return `detail: "product_lookup_rate_limited"` when on-demand resolution capacity is exhausted. Treat it the same way: honor `Retry-After`, then retry with backoff. A `refresh` cache policy never bypasses either budget.
 
 [Product Retrieve](/api-reference/retrieve-product) has its own per-minute budget, separate from lookup's. It also counts product ids toward a rolling daily ceiling for your organization; a batch counts each id. When that ceiling is spent, retrieve returns `429` with `detail: "retrieve_daily_item_limit_exceeded"` and a `Retry-After` header.

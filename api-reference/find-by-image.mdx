@@ -124,4 +124,5 @@ Each successful request counts as one [More Like This request](/guides/pricing-a
 | `413` | Reduce the image dimensions or file size. |
 | `415` | Set `Content-Type: application/json`. |
 | `422` | Check the encoding for uploads or public access for URLs. Send exactly one image source and omit extra fields such as `limit` or `catalogs`. |
-| `429`, `503`, `504` | Follow [retry guidance](/guides/error-handling) and respect `Retry-After` when present. |
+| `429` | Honor `Retry-After`. If the detail is `image_capacity_exceeded`, [send fewer images in parallel](/guides/rate-limits). |
+| `503`, `504` | Follow [retry guidance](/guides/error-handling) and respect `Retry-After` when present. |
