@@ -112,7 +112,7 @@ This example shows selected fields from the first match.
 - Display `items` in order. Each listing URL appears once. The list can be empty. There’s no pagination.
 - Each `product` is a [ProductSummary](/api-reference/models/product#productsummary). Use `primaryImage.cdnUrl` for the photo when available and `uuid` to [retrieve details](/api-reference/retrieve-product).
 - `visualSimilarity` ranges from −1 to 1. Higher scores mean greater visual similarity. A high score alone can’t confirm that two listings show the same item.
-- Save `requestId` to share with support if a search misses the intended item.
+- Repeating the same search can return different listings. Save the results and `requestId` if you want to review a miss with support.
 
 Each successful request counts as one [More Like This request](/guides/pricing-and-billing), including a fallback or an empty list. Failed requests are unbilled.
 
