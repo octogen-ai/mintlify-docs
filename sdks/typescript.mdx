@@ -181,6 +181,7 @@ Searches every catalog your key can access, or only the catalogs in `catalogs`. 
 | `fallbackCategory` | `string[]` | — | Root-first category path (1–4 levels), used when understanding finds no category. Requires an understood `q`. |
 | `priceMin`            | `number`            | —       | Inclusive minimum price, at least `0`. |
 | `priceMax`            | `number`            | —       | Inclusive maximum price, at least `priceMin`. |
+| `inStockOnly`         | `boolean`           | —       | `true` returns only products confirmed in stock. `false` ignores a stock request in `q`. |
 | `brandQualityMin`     | `number`            | —       | Inclusive minimum brand quality, from `1` (very poor) to `6` (exceptional). |
 | `brandQualityMax`     | `number`            | —       | Inclusive maximum brand quality, from `1` to `6`. |
 | `similarToBrands`     | `string[]`          | —       | 1 to 10 brand names whose style to favor. Ranks, does not filter. |

@@ -25,7 +25,7 @@ Content-Type: application/json
 Every field is optional. Unknown fields return a `422`.
 
 <ParamField body="q" type="string">
-  Free-text query, up to 1,000 characters. Omit it, or send a blank string, to browse by filters alone. By default, `q` is understood: StoreRouter rewrites it for retrieval and derives category, gender, color, brand, price, and attribute filters from it.
+  Free-text query, up to 1,000 characters. Omit it, or send a blank string, to browse by filters alone. By default, `q` is understood: StoreRouter rewrites it for retrieval and derives category, gender, color, brand, price, sale, stock, and attribute filters from it. See [Sale, stock, and product names](#sale-stock-and-product-names).
 </ParamField>
 
 <ParamField body="understand" type="boolean" default="true">
@@ -67,6 +67,12 @@ Every field is optional. Unknown fields return a `422`.
 
 <ParamField body="price_max" type="number">
   Inclusive maximum price, at least `0`. Combined with any understood maximum by keeping the lower one. Must be greater than or equal to `price_min`.
+</ParamField>
+
+<ParamField body="in_stock_only" type="boolean" default="false">
+  Set to `true` to return only products confirmed in stock. Sold-out products and products with unknown availability are removed. Works with or without `q`, and is never relaxed.
+
+  Omit it to let a stock request in `q`, such as "in stock blazers", decide. Send `false` to ignore a stock request in `q`.
 </ParamField>
 
 <ParamField body="brand_quality_min" type="number">
@@ -314,6 +320,24 @@ Each item then carries `attributes`:
 - Without `include` the field is absent.
 - Attributes add roughly 0.5 KB per item to the response; latency is unchanged.
 
+## Sale, stock, and product names
+
+With understanding on, StoreRouter reads three more things from `q`:
+
+| In `q` | What happens |
+| --- | --- |
+| A sale, such as "black jeans on sale" or "clearance dresses" | Keeps products with at least one variant priced below its original price. `effectiveQuery.onSaleOnly` is `true`. |
+| Stock, such as "blazers in stock" | Keeps products confirmed in stock, as `in_stock_only: true` does. `effectiveQuery.inStockOnly` is `true`. |
+| A whole product name, such as "Marty Coated Flare Jean" | Puts products with exactly that name first on page 1, followed by the usual results. `effectiveQuery.exactNameMatches` is how many matched. |
+
+- `relax` never drops a sale or stock filter.
+- "For sale" is not a sale request. A negation, such as "not on sale", is ignored rather than turned into a filter.
+- There is no sale field to send. To search without a sale filter, leave the sale words out of `q`.
+- A name must match completely, ignoring case and extra spaces. A general description, such as "black blazer", is not treated as a name, and neither is a name that many brands share.
+- Your own filters and catalogs apply to name matches. Filters understood from `q` don't.
+
+With `understand: false`, none of this runs.
+
 ## Effective query
 
 Every successful page includes `effectiveQuery`, with or without `debug`. It reports the search that actually ran, in the request's own vocabulary.
@@ -334,6 +358,18 @@ Every successful page includes `effectiveQuery`, with or without `debug`. It rep
 
     <ResponseField name="excludeFacets" type="EffectiveFacet[] | null">
       Exclusion filters that ran, in the same shape as `facets`.
+    </ResponseField>
+
+    <ResponseField name="inStockOnly" type="boolean">
+      `true` when results had to be confirmed in stock, whether you asked or `q` did. Absent otherwise.
+    </ResponseField>
+
+    <ResponseField name="onSaleOnly" type="boolean">
+      `true` when `q` asked for discounted products. Absent otherwise.
+    </ResponseField>
+
+    <ResponseField name="exactNameMatches" type="integer">
+      How many products are named exactly like `q`. Absent when there are none.
     </ResponseField>
 
     <ResponseField name="priceMin" type="number | null">

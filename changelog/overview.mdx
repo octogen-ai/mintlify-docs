@@ -3,6 +3,17 @@ title: "Changelog"
 description: "New features, improvements, and fixes for the Octogen Platform."
 ---
 
+<Update label="December 22, 2026" description="Search understands sales, stock, and product names">
+
+[`POST /v1/products/search`](/api-reference/search-products#sale-stock-and-product-names) and the MCP `search_products` tool now read more from `q`:
+
+- **Sales and stock.** "Black jeans on sale" returns only discounted products, and "blazers in stock" only products confirmed in stock. `effectiveQuery` reports them as `onSaleOnly` and `inStockOnly`.
+- **Product names.** When `q` is a product's whole name, products with that name come first. `effectiveQuery.exactNameMatches` reports how many matched.
+
+`in_stock_only: false` now ignores a stock request in `q`. Omit the field to let `q` decide. [`POST /v1/products/facet-counts`](/api-reference/count-product-facets) accepts `in_stock_only` too, so counts can match your search. With `understand: false`, `q` is matched as before.
+
+</Update>
+
 <Update label="December 16, 2026" description="Find listings for an item in a photo">
 
 [Find by Image](/api-reference/find-by-image) accepts a public HTTPS image URL or a base64 upload and an optional brand. It returns up to ten listings ranked by visual similarity. Check `brandStatus` to see whether the service used the brand filter or fell back to the image alone.
