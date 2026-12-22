@@ -98,6 +98,7 @@ Searches all active crawled catalogs your organization can access. Pass the [RES
 | `q`, `understand` | Text to find; understanding defaults to `true`. Omit `q` to browse by filters. `understand: false` requires nonblank `q`. |
 | `facets`, `exclude_facets`, `omit_generated_facets`, `fallback_category` | Include or exclude products, refine understood filters, or supply a fallback category. Use taxonomy tools to discover valid filter vocabulary. |
 | `price_min`, `price_max`, `brand_quality_min`, `brand_quality_max` | Inclusive price and brand-quality bounds. |
+| `in_stock_only` | `true` returns only products confirmed in stock. `false` ignores a stock request in `q`. Omit it to let `q` decide. |
 | `catalogs` or `stores` | Narrow access to 1–500 catalog keys or 1–20 store domains. Omit both to search the full authorized scope. Empty arrays and combining both selectors are invalid. |
 | `similar_to_brands`, `diversity`, `relax` | Brand-style ranking, retailer diversity, and staged filter relaxation. `diversity` and `relax` default to `false`. |
 | `limit`, `cursor` | Page size (1–100, default 50) and continuation cursor. |

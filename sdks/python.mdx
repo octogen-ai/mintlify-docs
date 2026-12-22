@@ -187,6 +187,7 @@ async def search_products(
     fallback_category: Sequence[str] | None = None,
     price_min: float | None = None,
     price_max: float | None = None,
+    in_stock_only: bool | None = None,
     brand_quality_min: float | None = None,
     brand_quality_max: float | None = None,
     similar_to_brands: Sequence[str] | None = None,
@@ -212,6 +213,7 @@ Searches every catalog your key can access, or only the catalogs in `catalogs`. 
 | `fallback_category` | `Sequence[str] \| None` | `None` | Root-first category path (1–4 levels), used when understanding finds no category. Requires an understood `q`. |
 | `price_min`             | `float \| None`                   | `None`  | Inclusive minimum price, at least `0`. |
 | `price_max`             | `float \| None`                   | `None`  | Inclusive maximum price, at least `0`. |
+| `in_stock_only`         | `bool \| None`                    | `None`  | `True` returns only products confirmed in stock. `False` ignores a stock request in `q`. |
 | `brand_quality_min`     | `float \| None`                   | `None`  | Inclusive minimum brand quality, from `1` (very poor) to `6` (exceptional). |
 | `brand_quality_max`     | `float \| None`                   | `None`  | Inclusive maximum brand quality, from `1` to `6`. |
 | `similar_to_brands`     | `Sequence[str] \| None`           | `None`  | 1 to 10 brand names whose style to favor. Ranks, does not filter. |

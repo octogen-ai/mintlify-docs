@@ -29,7 +29,7 @@ Content-Type: application/json
 These fields mean exactly what they mean on [`POST /products/search`](/api-reference/search-products#body-parameters), and follow the same [validation rules](/api-reference/search-products#validation-rules). Every field is optional. Unknown fields return a `422`.
 
 <ParamField body="q" type="string">
-  Free-text query, up to 1,000 characters, understood as search understands it. The category, gender, color, brand, price, and attribute filters understood from `q` apply to the counts. The text itself does not narrow them. A blank string is the same as omitting it.
+  Free-text query, up to 1,000 characters, understood as search understands it. The category, gender, color, brand, price, sale, stock, and attribute filters understood from `q` apply to the counts. The text itself does not narrow them. A blank string is the same as omitting it.
 </ParamField>
 
 <ParamField body="facets" type="Facet[]">
@@ -54,6 +54,10 @@ These fields mean exactly what they mean on [`POST /products/search`](/api-refer
 
 <ParamField body="price_max" type="number">
   Inclusive maximum price, at least `0`.
+</ParamField>
+
+<ParamField body="in_stock_only" type="boolean" default="false">
+  Set to `true` to count only products confirmed in stock, as on search. Send `false` to ignore a stock request in `q`. Send the same value as your search so that counts match its results.
 </ParamField>
 
 <ParamField body="brand_quality_min" type="number">
